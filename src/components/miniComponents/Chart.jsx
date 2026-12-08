@@ -12,6 +12,7 @@ import {
 } from "chart.js";
 import { Doughnut } from "react-chartjs-2";
 import axios from "axios";
+import { API_URL } from "../../api";
 
 ChartJS.register(
   CategoryScale,
@@ -28,11 +29,15 @@ const Chart = () => {
   const [myBlogs, setMyBlogs] = useState([]);
   useEffect(() => {
     const fetchMyBlogs = async () => {
-      const { data } = await axios.get(
-        "https://blog-backend-deployment.onrender.com/api/v1/blog/myblogs",
-        { withCredentials: true }
-      );
-      setMyBlogs(data.blogs);
+      try {
+        const { data } = await axios.get(`${API_URL}/blog/myblogs`, {
+          withCredentials: true,
+        });
+        setMyBlogs(data.blogs || []);
+      } catch (error) {
+        console.error("Error fetching my blogs:", error.message);
+        setMyBlogs([]);
+      }
     };
     fetchMyBlogs();
   }, []);
@@ -41,8 +46,6 @@ const Chart = () => {
     myBlogs && myBlogs.filter((blog) => blog.published === true);
   const notPublishedBlogs =
     myBlogs && myBlogs.filter((blog) => blog.published === false);
-
-  console.log(publishedBlogs);
 
   const data = {
     labels: ["Published", "Not Published"],

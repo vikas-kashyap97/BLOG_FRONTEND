@@ -3,24 +3,29 @@ import LatestBlogs from "./LatestBlogs";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { API_URL, getErrorMessage } from "../../api";
 
 const MyBlogs = () => {
   const [myBlogs, setMyBlogs] = useState([]);
 
   useEffect(() => {
     const fetchMyBlogs = async () => {
-      const { data } = await axios.get(
-        "https://blog-backend-deployment.onrender.com/api/v1/blog/myblogs",
-        { withCredentials: true }
-      );
-      setMyBlogs(data.blogs);
+      try {
+        const { data } = await axios.get(`${API_URL}/blog/myblogs`, {
+          withCredentials: true,
+        });
+        setMyBlogs(data.blogs || []);
+      } catch (error) {
+        toast.error(getErrorMessage(error));
+        setMyBlogs([]);
+      }
     };
     fetchMyBlogs();
   }, []);
 
   const deleteBlogHandler = async (id) => {
     await axios
-      .delete(`https://blog-backend-deployment.onrender.com/api/v1/blog/delete/${id}`, {
+      .delete(`${API_URL}/blog/delete/${id}`, {
         withCredentials: true,
       })
       .then((res) => {
@@ -28,7 +33,7 @@ const MyBlogs = () => {
         setMyBlogs((prevBlogs) => prevBlogs.filter((blog) => blog._id !== id));
       })
       .catch((err) => {
-        toast.error(err.response.data.message);
+        toast.error(getErrorMessage(err));
       });
   };
 

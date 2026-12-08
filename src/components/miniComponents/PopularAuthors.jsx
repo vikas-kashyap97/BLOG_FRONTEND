@@ -1,16 +1,21 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { BeatLoader } from "react-spinners";
+import { API_URL } from "../../api";
 
 const PopularAuthors = () => {
   const [authors, setAuthors] = useState([]);
   useEffect(() => {
     const fetchAuthors = async () => {
-      const { data } = await axios.get(
-        "https://blog-backend-deployment.onrender.com/api/v1/user/authors",
-        { withCredentials: true }
-      );
-      setAuthors(data.authors);
+      try {
+        const { data } = await axios.get(`${API_URL}/user/authors`, {
+          withCredentials: true,
+        });
+        setAuthors(data.authors || []);
+      } catch (error) {
+        console.error("Error fetching authors:", error.message);
+        setAuthors([]);
+      }
     };
     fetchAuthors();
   }, []);
@@ -22,7 +27,7 @@ const PopularAuthors = () => {
           authors.slice(0, 4).map((element) => {
             return (
               <div className="card" key={element._id}>
-                <img src={element.avatar.url} alt="author" />
+                <img src={element.avatar?.url || "/pic.png"} alt="author" />
                 <p>{element.name}</p>
                 <p>{element.role}</p>
               </div>

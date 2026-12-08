@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, { useState } from "react";
 import toast from "react-hot-toast";
+import { API_URL, getErrorMessage } from "../../api";
 
 const CreateBlog = () => {
   const [category, setCategory] = useState("");
@@ -24,6 +25,7 @@ const CreateBlog = () => {
 
   const mainImagePreviewHandler = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -33,6 +35,7 @@ const CreateBlog = () => {
   };
   const paraOneImagePreviewHandler = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -42,6 +45,7 @@ const CreateBlog = () => {
   };
   const paraTwoImagePreviewHandler = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -51,6 +55,7 @@ const CreateBlog = () => {
   };
   const paraThreeImagePreviewHandler = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -97,7 +102,7 @@ const CreateBlog = () => {
 
     try {
       const { data } = await axios.post(
-        "https://blog-backend-deployment.onrender.com/api/v1/blog/post",
+        `${API_URL}/blog/post`,
         formData,
         {
           withCredentials: true,
@@ -123,7 +128,7 @@ const CreateBlog = () => {
       setParaThreeImagePreview("");
       toast.success(data.message);
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(getErrorMessage(error));
     }
   };
 

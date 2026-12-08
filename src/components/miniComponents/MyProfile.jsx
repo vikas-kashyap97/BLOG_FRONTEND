@@ -7,20 +7,20 @@ const MyProfile = () => {
     <section className="profile">
       <div className="avatar">
         {/* <img src="/pic.jpg" alt="avatar" /> */}
-        <img src={user && user.avatar.url} alt="avatar" />
+        <img src={user?.avatar?.url || "/pic.png"} alt="avatar" />
       </div>
       <div className="user-detail">
         <p>
-          Name: <span>{user.name}</span>
+          Name: <span>{user?.name}</span>
         </p>
         <p>
-          Email: <span>{user.email}</span>
+          Email: <span>{user?.email}</span>
         </p>
         <p>
-          Phone: <span>{user.phone}</span>
+          Phone: <span>{user?.phone}</span>
         </p>
         <p>
-          Role: <span>{user.role}</span>
+          Role: <span>{user?.role}</span>
         </p>
       </div>
     </section>
