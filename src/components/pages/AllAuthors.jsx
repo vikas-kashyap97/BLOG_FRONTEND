@@ -1,18 +1,23 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../../main";
 import axios from "axios";
-import { BeatLoader, BounceLoader } from "react-spinners";
+import { BeatLoader } from "react-spinners";
+import { API_URL } from "../../api";
 
 const AllAuthors = () => {
   const [authors, setAuthors] = useState([]);
   const { mode } = useContext(Context);
   useEffect(() => {
     const fetchAuthors = async () => {
-      const { data } = await axios.get(
-        "https://blog-backend-deployment.onrender.com/api/v1/user/authors",
-        { withCredentials: true }
-      );
-      setAuthors(data.authors);
+      try {
+        const { data } = await axios.get(`${API_URL}/user/authors`, {
+          withCredentials: true,
+        });
+        setAuthors(data.authors || []);
+      } catch (error) {
+        console.error("Error fetching authors:", error.message);
+        setAuthors([]);
+      }
     };
     fetchAuthors();
   }, []);
@@ -30,7 +35,7 @@ const AllAuthors = () => {
             return (
               <div className="card" key={element._id}>
                 {/* {authors && authors.avatar && ( */}
-                  <img src={element.avatar.url} alt="author_avatar" />
+                  <img src={element.avatar?.url || "/pic.png"} alt="author_avatar" />
                 {/* )} */}
                 <h3>{element.name}</h3>
                 <p>{element.role}</p>

@@ -1,8 +1,10 @@
 import axios from "axios";
 import React, { useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
+import { BeatLoader } from "react-spinners";
 import { Context } from "../../main";
+import { API_URL, getErrorMessage } from "../../api";
 
 const UpdateBlog = () => {
   const { id } = useParams();
@@ -29,7 +31,7 @@ const UpdateBlog = () => {
     const fetchBlog = async () => {
       try {
         const { data } = await axios.get(
-          `https://blog-backend-deployment.onrender.com/api/v1/blog/singleblog/${id}`,
+          `${API_URL}/blog/singleblog/${id}`,
           { withCredentials: true }
         );
         setTitle(data.blog.title);
@@ -60,9 +62,11 @@ const UpdateBlog = () => {
     updatedBlog.append("title", title);
     updatedBlog.append("intro", intro);
     updatedBlog.append("category", category);
-    console.log(published);
     updatedBlog.append("published", published);
-    updatedBlog.append("mainImage", mainImage);
+    // Only send images the user actually picked; unchanged ones are URL strings.
+    if (mainImage instanceof File) {
+      updatedBlog.append("mainImage", mainImage);
+    }
     if (paraOneTitle && paraOneTitle.length !== 0) {
       updatedBlog.append("paraOneTitle", paraOneTitle);
     } else {
@@ -73,7 +77,7 @@ const UpdateBlog = () => {
     } else {
       updatedBlog.append("paraOneDescription", "");
     }
-    if (paraOneImage) {
+    if (paraOneImage instanceof File) {
       updatedBlog.append("paraOneImage", paraOneImage);
     }
     if (paraTwoTitle && paraTwoTitle.length !== 0) {
@@ -86,7 +90,7 @@ const UpdateBlog = () => {
     } else {
       updatedBlog.append("paraTwoDescription", "");
     }
-    if (paraTwoImage) {
+    if (paraTwoImage instanceof File) {
       updatedBlog.append("paraTwoImage", paraTwoImage);
     }
     if (paraThreeTitle && paraThreeTitle.length !== 0) {
@@ -99,24 +103,25 @@ const UpdateBlog = () => {
     } else {
       updatedBlog.append("paraThreeDescription", "");
     }
-    if (paraThreeImage) {
+    if (paraThreeImage instanceof File) {
       updatedBlog.append("paraThreeImage", paraThreeImage);
     }
 
     try {
       const { data } = await axios.put(
-        `https://blog-backend-deployment.onrender.com/api/v1/blog/update/${id}`,
+        `${API_URL}/blog/update/${id}`,
         updatedBlog,
         { withCredentials: true }
       );
       toast.success(data.message);
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(getErrorMessage(error));
     }
   };
 
   const mainImagePreviewHandler = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -126,6 +131,7 @@ const UpdateBlog = () => {
   };
   const paraOneImagePreviewHandler = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -135,6 +141,7 @@ const UpdateBlog = () => {
   };
   const paraTwoImagePreviewHandler = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -144,6 +151,7 @@ const UpdateBlog = () => {
   };
   const paraThreeImagePreviewHandler = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -152,7 +160,14 @@ const UpdateBlog = () => {
     };
   };
 
-  const { mode } = useContext(Context);
+  const { mode, isAuthenticated, authLoading } = useContext(Context);
+
+  if (authLoading) {
+    return <BeatLoader color="gray" size={30} style={{ padding: "200px 0" }} />;
+  }
+  if (!isAuthenticated) {
+    return <Navigate to={"/login"} />;
+  }
 
   return (
     <article className={mode === "dark" ? "dark-bg" : "light-bg"}>

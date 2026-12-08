@@ -3,19 +3,21 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Context } from "../../main";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { API_URL, getErrorMessage } from "../../api";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("");
-  const { mode, isAuthenticated } = useContext(Context);
+  const { mode, isAuthenticated, setIsAuthenticated, setUser } =
+    useContext(Context);
   const navigateTo = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     await axios
       .post(
-        "https://blog-backend-deployment.onrender.com/api/v1/user/login",
+        `${API_URL}/user/login`,
         { email, password, role },
         {
           withCredentials: true,
@@ -24,13 +26,15 @@ const Login = () => {
       )
       .then((res) => {
         toast.success(res.data.message);
+        setUser(res.data.user);
+        setIsAuthenticated(true);
         setEmail("");
         setPassword("");
         setRole("");
         navigateTo("/");
       })
       .catch((error) => {
-        toast.error(error.response.data.message);
+        toast.error(getErrorMessage(error));
       });
   };
 

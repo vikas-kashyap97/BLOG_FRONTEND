@@ -2,16 +2,20 @@ import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../../main";
 import { Navigate, useParams } from "react-router-dom";
 import axios from "axios";
+import { BeatLoader } from "react-spinners";
+import { API_URL } from "../../api";
 
 const SingleBlog = () => {
-  const { mode, user, isAuthenticated } = useContext(Context);
+  const { mode, isAuthenticated, authLoading } = useContext(Context);
   const { id } = useParams();
   const [blog, setBlog] = useState({});
   useEffect(() => {
+    // The backend requires a logged-in user for this endpoint.
+    if (!isAuthenticated) return;
     const getSingleBlog = async () => {
       try {
         const { data } = await axios.get(
-          `https://blog-backend-deployment.onrender.com/api/v1/blog/singleblog/${id}`,
+          `${API_URL}/blog/singleblog/${id}`,
           { withCredentials: true }
         );
         setBlog(data.blog);
@@ -21,9 +25,12 @@ const SingleBlog = () => {
       }
     };
     getSingleBlog();
-  }, []);
+  }, [id, isAuthenticated]);
+  if (authLoading) {
+    return <BeatLoader color="gray" size={30} style={{ padding: "200px 0" }} />;
+  }
   if (!isAuthenticated) {
-    return <Navigate to={"/"} />;
+    return <Navigate to={"/login"} />;
   }
   return (
     <article
@@ -59,7 +66,7 @@ const SingleBlog = () => {
             {blog && blog.paraTwoImage && (
               <img src={blog.paraTwoImage.url} alt="paraTwoImg" />
             )}
-            <p>{blog.paraThreeDescription}</p>
+            <p>{blog.paraTwoDescription}</p>
           </div>
           <div className="sub-para">
             <h3>{blog.paraThreeTitle}</h3>

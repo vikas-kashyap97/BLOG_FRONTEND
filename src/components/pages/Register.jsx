@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Context } from "../../main";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { API_URL, getErrorMessage } from "../../api";
 
 const Register = () => {
   const [name, setName] = useState("");
@@ -16,6 +17,7 @@ const Register = () => {
 
   const changeAvatarHandler = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -24,7 +26,8 @@ const Register = () => {
     };
   };
 
-  const { mode, isAuthenticated } = useContext(Context);
+  const { mode, isAuthenticated, setIsAuthenticated, setUser } =
+    useContext(Context);
 
   const navigateTo = useNavigate();
 
@@ -41,7 +44,7 @@ const Register = () => {
 
     try {
       const { data } = await axios.post(
-        "https://blog-backend-deployment.onrender.com/api/v1/user/register",
+        `${API_URL}/user/register`,
         formData,
         {
           withCredentials: true,
@@ -59,9 +62,11 @@ const Register = () => {
       setAvatar("");
       setAvatarPreview("");
       toast.success(data.message);
+      setUser(data.user);
+      setIsAuthenticated(true);
       navigateTo("/");
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(getErrorMessage(error));
     }
   };
 

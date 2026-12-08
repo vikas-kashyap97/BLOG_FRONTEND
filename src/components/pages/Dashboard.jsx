@@ -6,11 +6,19 @@ import CreateBlog from "../miniComponents/CreateBlog";
 import Chart from "../miniComponents/Chart";
 import { Context } from "../../main";
 import { Navigate } from "react-router-dom";
+import { BeatLoader } from "react-spinners";
 const Dashboard = () => {
   const [component, setComponent] = useState("MyBlogs");
-  const { mode, isAuthenticated } = useContext(Context);
+  const { mode, isAuthenticated, authLoading, user } = useContext(Context);
 
+  if (authLoading) {
+    return <BeatLoader color="gray" size={30} style={{ padding: "200px 0" }} />;
+  }
   if (!isAuthenticated) {
+    return <Navigate to={"/login"} />;
+  }
+  // Only authors have blogs to manage; the backend rejects readers here.
+  if (!user || user.role !== "Author") {
     return <Navigate to={"/"} />;
   }
 

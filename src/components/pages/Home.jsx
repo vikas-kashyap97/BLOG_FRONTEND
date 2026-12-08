@@ -7,7 +7,7 @@ import { Context } from "../../main";
 
 const Home = () => {
   const { mode, blogs } = useContext(Context);
-  const filteredBlogs = blogs.slice(0, 6);
+  const filteredBlogs = (blogs || []).slice(0, 6);
   return (
     <>
       <article className={mode === "dark" ? "dark-bg" : "light-bg"}>
