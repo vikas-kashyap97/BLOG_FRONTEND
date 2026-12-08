@@ -7,24 +7,27 @@ import { CiLight } from "react-icons/ci";
 import { MdDarkMode } from "react-icons/md";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { API_URL, getErrorMessage } from "../../api";
 
 const SideBar = ({ setComponent }) => {
   const [show, setShow] = useState(false);
-  const { mode, setMode, setIsAuthenticated, user } = useContext(Context);
+  const { mode, setMode, setIsAuthenticated, user, setUser } = useContext(Context);
   const navigateTo = useNavigate();
 
   const handleLogout = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await axios.get(
-        "https://blog-backend-deployment.onrender.com/api/v1/user/logout",
-        { withCredentials: true }
-      );
-      setIsAuthenticated(false);
+      const { data } = await axios.get(`${API_URL}/user/logout`, {
+        withCredentials: true,
+      });
       toast.success(data.message);
-      navigateTo("/");
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(getErrorMessage(error));
+    } finally {
+      // Always clear the local session, even if the request failed.
+      setIsAuthenticated(false);
+      setUser({});
+      navigateTo("/");
     }
   };
 
@@ -44,8 +47,8 @@ const SideBar = ({ setComponent }) => {
           <FaArrowLeft />
         </div>
         <div className="user-detail">
-          <img src={user && user.avatar.url} alt="avatar" />
-          <p>{user.name}</p>
+          <img src={user?.avatar?.url || "/pic.png"} alt="avatar" />
+          <p>{user?.name}</p>
         </div>
         <ul>
           <button onClick={() => handleComponent("My Blogs")}>MY BLOGS</button>

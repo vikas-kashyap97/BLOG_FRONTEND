@@ -5,6 +5,7 @@ import { FaGitSquare } from "react-icons/fa";
 import { Context } from "../../main";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { API_URL, getErrorMessage } from "../../api";
 
 const Footer = () => {
   const isDashboard = useLocation("http://localhost:5173/dashboard");
@@ -14,17 +15,13 @@ const Footer = () => {
   const handleSubscribe = async () => {
     try {
       const { data } = await axios.post(
-        "https://blog-backend-deployment.onrender.com/api/v1/user/subscribe",
+        `${API_URL}/user/subscribe`,
         { email }
       );
       toast.success(data.message);
       setEmail("");  
     } catch (error) {
-      toast.error(
-        error.response && error.response.data.message
-          ? error.response.data.message
-          : "An error occurred. Please try again."
-      );  
+      toast.error(getErrorMessage(error));
     }
   };
 

@@ -7,6 +7,7 @@ import { MdDarkMode } from "react-icons/md";
 import { CiLight } from "react-icons/ci";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { API_URL, getErrorMessage } from "../../api";
 
 const Navbar = () => {
   const [show, setShow] = useState(false);
@@ -16,21 +17,23 @@ const Navbar = () => {
   
   const isDashboard = useLocation("http://localhost:5173/dashboard");
   
-  const { mode, setMode, isAuthenticated, user, setIsAuthenticated } = useContext(Context);
+  const { mode, setMode, isAuthenticated, user, setIsAuthenticated, setUser } = useContext(Context);
   
   const navigateTo = useNavigate();
   const handleLogout = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await axios.get(
-        "https://blog-backend-deployment.onrender.com/api/v1/user/logout",
-        { withCredentials: true }
-      );
-      setIsAuthenticated(false);
+      const { data } = await axios.get(`${API_URL}/user/logout`, {
+        withCredentials: true,
+      });
       toast.success(data.message);
-      navigateTo("/");
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(getErrorMessage(error));
+    } finally {
+      // Always clear the local session, even if the request failed.
+      setIsAuthenticated(false);
+      setUser({});
+      navigateTo("/");
     }
   };
 
@@ -86,7 +89,7 @@ const Navbar = () => {
                 <MdDarkMode className="dark-icon" />
               )}
             </button>
-            {isAuthenticated && user.role === "Author" ? (
+            {isAuthenticated && user && user.role === "Author" ? (
               <Link
                 to={"/dashboard"}
                 onClick={handleNavbar}
