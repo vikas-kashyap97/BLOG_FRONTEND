@@ -1,0 +1,6 @@
+# Optional same-origin proxy to the Render API. Only used if VITE_API_URL is set to /api/v1
+# (makes the auth cookie first-party, which fixes login in Safari/Firefox strict mode).
+/api/*  https://blog-backend-deployment.onrender.com/api/:splat  200
+
+# SPA fallback: serve index.html for client-side routes (fixes 404 on refresh/deep links).
+/*  /index.html  200
