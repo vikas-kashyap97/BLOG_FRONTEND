@@ -7,6 +7,9 @@ const Context = createContext();
 
 const AppWrapper = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // true until the initial "who am I" request has finished, so protected pages
+  // don't redirect away on a hard refresh before the session is known.
+  const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState({});
   const [blogs, setBlogs] = useState([]);
   const [mode, setMode] = useState("dark");
@@ -22,6 +25,8 @@ const AppWrapper = () => {
         setMode,
         isAuthenticated,
         setIsAuthenticated,
+        authLoading,
+        setAuthLoading,
       }}
     >
       <BrowserRouter>

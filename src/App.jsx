@@ -1,6 +1,6 @@
 import React, { useContext, useEffect } from "react";
 import "./App.css";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import Home from "../src/components/pages/Home";
 import About from "../src/components/pages/About";
 import Blogs from "../src/components/pages/Blogs";
@@ -15,42 +15,49 @@ import AllAuthors from "./components/pages/AllAuthors";
 import { Context } from "./main";
 import axios from "axios";
 import UpdateBlog from "./components/pages/UpdateBlog";
+import { API_URL } from "./api";
 
 const App = () => {
-  const { setUser, isAuthenticated, setIsAuthenticated, user, setBlogs } =
+  const { setUser, isAuthenticated, setIsAuthenticated, setBlogs, setAuthLoading } =
     useContext(Context);
-  
+  const { pathname } = useLocation();
+
+  // Only re-check the session when the auth state flips (login/logout).
+  // Depending on `user` here caused an endless request loop, because every
+  // response creates a new user object.
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const { data } = await axios.get(
-          "https://blog-backend-deployment.onrender.com/api/v1/user/mypro",
-          {
-            withCredentials: true,
-          }
-        );
-        setUser(data.user);
-        setIsAuthenticated(true);
+        const { data } = await axios.get(`${API_URL}/user/mypro`, {
+          withCredentials: true,
+        });
+        setUser(data.user || {});
+        setIsAuthenticated(Boolean(data.user));
       } catch (error) {
         console.error("Error fetching user:", error.response ? error.response.data : error.message);
         setIsAuthenticated(false);
         setUser({});
+      } finally {
+        setAuthLoading(false);
       }
     };
+    fetchUser();
+  }, [isAuthenticated]);
+
+  // Refresh the public blog list on navigation so new/updated/deleted blogs show up.
+  useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const { data } = await axios.get(
-          "https://blog-backend-deployment.onrender.com/api/v1/blog/all",
-          { withCredentials: true }
-        );
-        setBlogs(data.allBlogs);
+        const { data } = await axios.get(`${API_URL}/blog/all`, {
+          withCredentials: true,
+        });
+        setBlogs(Array.isArray(data.allBlogs) ? data.allBlogs : []);
       } catch (error) {
         setBlogs([]);
       }
     };
-    fetchUser();
     fetchBlogs();
-  }, [isAuthenticated, user]);
+  }, [pathname]);
 
   return (
     <>
