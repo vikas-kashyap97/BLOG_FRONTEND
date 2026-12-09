@@ -1,18 +1,22 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../../main";
-import { Navigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import { BeatLoader } from "react-spinners";
 import { API_URL } from "../../api";
 
 const SingleBlog = () => {
-  const { mode, isAuthenticated, authLoading } = useContext(Context);
+  const { mode, isAuthenticated } = useContext(Context);
   const { id } = useParams();
   const [blog, setBlog] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   useEffect(() => {
-    // The backend requires a logged-in user for this endpoint.
-    if (!isAuthenticated) return;
+    // Published blogs are public. The login cookie is still sent so an author
+    // can open their own drafts.
     const getSingleBlog = async () => {
+      setLoading(true);
+      setNotFound(false);
       try {
         const { data } = await axios.get(
           `${API_URL}/blog/singleblog/${id}`,
@@ -21,16 +25,29 @@ const SingleBlog = () => {
         setBlog(data.blog);
       } catch (error) {
         setBlog({});
+        setNotFound(true);
         console.log(error);
+      } finally {
+        setLoading(false);
       }
     };
     getSingleBlog();
   }, [id, isAuthenticated]);
-  if (authLoading) {
+  if (loading) {
     return <BeatLoader color="gray" size={30} style={{ padding: "200px 0" }} />;
   }
-  if (!isAuthenticated) {
-    return <Navigate to={"/login"} />;
+  if (notFound) {
+    return (
+      <article
+        className={mode === "dark" ? "dark-bg singleBlog" : "light-bg singleBlog"}
+      >
+        <section className="container" style={{ textAlign: "center" }}>
+          <h1>Blog not found</h1>
+          <p>This blog may have been removed or is not published yet.</p>
+          <Link to={"/blogs"}>Browse all blogs</Link>
+        </section>
+      </article>
+    );
   }
   return (
     <article
